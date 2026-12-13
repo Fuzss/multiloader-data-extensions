@@ -2,8 +2,8 @@ package fuzs.multiloaderdataextensions.fabric.mixin;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
-import net.neoforged.neoforge.registries.datamaps.ILookupWithData;
+import fuzs.multiloaderdataextensions.fabric.neoforge.registries.datamaps.DataMapType;
+import fuzs.multiloaderdataextensions.fabric.impl.registries.datamaps.ILookupWithData;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,7 +15,7 @@ interface HolderLookup$RegistryLookup$DelegateFabricMixin<T> extends HolderLooku
     RegistryLookup<T> parent();
 
     @Override
-    default <A> @Nullable A neoforgedatapackextensions$getData(DataMapType<T, A> type, ResourceKey<T> key) {
-        return ((ILookupWithData<T>) this.parent()).neoforgedatapackextensions$getData(type, key);
+    default <A> @Nullable A multiloaderdataextensions$getData(DataMapType<T, A> type, ResourceKey<T> key) {
+        return this.parent().multiloaderdataextensions$getData(type, key);
     }
 }

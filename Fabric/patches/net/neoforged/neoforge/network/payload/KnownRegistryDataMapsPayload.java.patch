@@ -1,0 +1,11 @@
+--- a/net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload.java
++++ b/net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload.java
+@@ -20,7 +20,7 @@
+ 
+ @ApiStatus.Internal
+ public record KnownRegistryDataMapsPayload(Map<ResourceKey<? extends Registry<?>>, List<KnownDataMap>> dataMaps) implements CustomPacketPayload {
+-    public static final Type<KnownRegistryDataMapsPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("neoforge", "known_registry_data_maps"));
++    public static final Type<KnownRegistryDataMapsPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(fuzs.multiloaderdataextensions.common.impl.MultiloaderDataExtensions.MOD_ID, "known_registry_data_maps"));
+     public static final StreamCodec<FriendlyByteBuf, KnownRegistryDataMapsPayload> STREAM_CODEC = StreamCodec.composite(
+             ByteBufCodecs.map(
+                     Maps::newHashMapWithExpectedSize,

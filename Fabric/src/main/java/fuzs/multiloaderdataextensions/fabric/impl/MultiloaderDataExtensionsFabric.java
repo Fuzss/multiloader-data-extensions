@@ -19,13 +19,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
-import net.neoforged.neoforge.network.configuration.RegistryDataMapNegotiation;
-import net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload;
-import net.neoforged.neoforge.network.payload.KnownRegistryDataMapsReplyPayload;
-import net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload;
-import net.neoforged.neoforge.registries.DataMapLoader;
-import net.neoforged.neoforge.registries.IRegistryExtension;
-import net.neoforged.neoforge.registries.RegistryManager;
+import fuzs.multiloaderdataextensions.fabric.neoforge.network.configuration.RegistryDataMapNegotiation;
+import fuzs.multiloaderdataextensions.fabric.neoforge.network.payload.KnownRegistryDataMapsPayload;
+import fuzs.multiloaderdataextensions.fabric.neoforge.network.payload.KnownRegistryDataMapsReplyPayload;
+import fuzs.multiloaderdataextensions.fabric.neoforge.network.payload.RegistryDataMapSyncPayload;
+import fuzs.multiloaderdataextensions.fabric.neoforge.registries.DataMapLoader;
+import fuzs.multiloaderdataextensions.fabric.neoforge.registries.RegistryManager;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -48,8 +47,9 @@ public class MultiloaderDataExtensionsFabric implements ModInitializer {
                             ReloadableServerResources reloadableServerResources = RELOADABLE_SERVER_RESOURCES_REFERENCE.get()
                                     .get();
                             Objects.requireNonNull(reloadableServerResources, "reloadable server resources is null");
-                            return dataMapLoader = new DataMapLoader((RegistryAccess) reloadableServerResources.fullRegistries()
-                                    .lookup());
+                            DataMapLoader loader = new DataMapLoader();
+                            loader.injectContext(reloadableServerResources.fullRegistries().lookup());
+                            return dataMapLoader = loader;
                         });
     }
 
@@ -57,7 +57,7 @@ public class MultiloaderDataExtensionsFabric implements ModInitializer {
         CommonLifecycleEvents.TAGS_LOADED.register((RegistryAccess registries, boolean client) -> {
             if (!client) {
                 Objects.requireNonNull(dataMapLoader, "data map loader is null");
-                dataMapLoader.apply();
+                dataMapLoader.apply(registries);
             }
         });
         ServerConfigurationConnectionEvents.CONFIGURE.register((ServerConfigurationPacketListenerImpl handler, MinecraftServer server) -> {
@@ -95,7 +95,7 @@ public class MultiloaderDataExtensionsFabric implements ModInitializer {
         attachments.forEach(key -> {
             final var attach = RegistryManager.getDataMap(registry.key(), key);
             if (attach == null || attach.networkCodec() == null) return;
-            att.put(key, ((IRegistryExtension<T>) registry).neoforgedatapackextensions$getDataMap(attach));
+            att.put(key, registry.multiloaderdataextensions$getDataMap(attach));
         });
         if (!att.isEmpty()) {
             ServerPlayNetworking.send(player, new RegistryDataMapSyncPayload<>(registry.key(), att));
