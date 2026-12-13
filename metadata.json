@@ -1,10 +1,10 @@
 {
-    "minecraft": "26.4",
+    "minecraft": "26.1.2",
     "mod": {
         "id": "multiloaderdataextensions",
         "group": "fuzs.multiloaderdataextensions",
         "name": "Multiloader Data Extensions",
-        "version": "26.4.0",
+        "version": "26.1.1",
         "authors": [
             "Fuzs"
         ],
